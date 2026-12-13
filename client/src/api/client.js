@@ -1,5 +1,12 @@
 const TOKEN_KEY = 'skillswap_token';
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+const res = await fetch(`${API_BASE}${path}`, {
+  ...options,
+  headers,
+});
+
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
