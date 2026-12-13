@@ -1,0 +1,8 @@
+node_modules/
+server/node_modules/
+client/node_modules/
+client/dist/
+server/.env
+server/db/*.db
+server/db/*.db-shm
+server/db/*.db-wal
