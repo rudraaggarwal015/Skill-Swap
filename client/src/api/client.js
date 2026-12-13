@@ -1,11 +1,5 @@
 const TOKEN_KEY = 'skillswap_token';
-
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
-
-const res = await fetch(`${API_BASE}${path}`, {
-  ...options,
-  headers,
-});
+const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -30,7 +24,7 @@ export async function apiFetch(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers,
   });
