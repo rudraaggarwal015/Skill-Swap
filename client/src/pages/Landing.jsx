@@ -25,14 +25,6 @@ export default function Landing() {
             <span className="chip chip-teach">For College Students</span>
             <span className="chip chip-two-way">0 Money · 100% Time Credits</span>
           </div>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={toggleTheme}
-            aria-label="Toggle dark mode"
-          >
-            {theme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}
-          </button>
         </div>
         <h1>Teach what you know. Learn what you want.</h1>
         <p className="muted" style={{ maxWidth: 640, fontSize: '1.05rem', marginBottom: '1.25rem' }}>
