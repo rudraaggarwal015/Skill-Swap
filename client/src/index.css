@@ -18,6 +18,49 @@
   --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-muted: #334155;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-soft: #1e1b4b;
+  --success: #34d399;
+  --success-soft: #064e3b;
+  --warning: #fbbf24;
+  --warning-soft: #451a03;
+  --danger: #f87171;
+  --danger-soft: #450a0a;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="dark"] .hero {
+  background: linear-gradient(135deg, #1e1b4b 0%, #1e293b 65%);
+}
+
+[data-theme="dark"] .chip-teach {
+  background: #312e81;
+  color: #e0e7ff;
+}
+
+[data-theme="dark"] .chip-learn {
+  background: #164e63;
+  color: #cffafe;
+}
+
+[data-theme="dark"] .chip-priority {
+  background: #4c1d95;
+  color: #ede9fe;
+}
+
+[data-theme="dark"] .alert-warning {
+  color: #fde68a;
+  border-color: #92400e;
+}
+
 * {
   box-sizing: border-box;
 }
