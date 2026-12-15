@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTheme } from '../context/ThemeContext';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -14,13 +15,24 @@ const CATEGORIES = [
 
 export default function Landing() {
   const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <div className="container">
       <section className="hero">
-        <div className="row" style={{ marginBottom: '0.75rem' }}>
-          <span className="chip chip-teach">For College Students</span>
-          <span className="chip chip-two-way">0 Money · 100% Time Credits</span>
+        <div className="row-between" style={{ marginBottom: '0.75rem' }}>
+          <div className="row">
+            <span className="chip chip-teach">For College Students</span>
+            <span className="chip chip-two-way">0 Money · 100% Time Credits</span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={toggleTheme}
+            aria-label="Toggle dark mode"
+          >
+            {theme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}
+          </button>
         </div>
         <h1>Teach what you know. Learn what you want.</h1>
         <p className="muted" style={{ maxWidth: 640, fontSize: '1.05rem', marginBottom: '1.25rem' }}>
