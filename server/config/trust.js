@@ -11,7 +11,7 @@ const TRUST_LEVELS = {
       canRequestOnline: false,
       canRequestInPerson: false,
       canHostWorkshops: false,
-      maxActiveRequests: 0,
+      maxActiveRequests: 1,
       matchingPriority: false,
     },
   },
