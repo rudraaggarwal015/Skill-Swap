@@ -1,9 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useTheme } from '../context/ThemeContext';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import TrustBadge from './TrustBadge';
 
 export default function Navbar() {
+    const [theme, setTheme] = useState(
+    () => localStorage.getItem('skillswap_theme') || 'light'
+  );
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('skillswap_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -46,6 +59,14 @@ export default function Navbar() {
             </nav>
 
             <div className="nav-actions">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={toggleTheme}
+                aria-label="Toggle dark mode"
+              >
+                {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+              </button>
               <span className="credit-pill" title="Available time credits (1 hr = 1 credit)">
                 {user.time_credits} {user.time_credits === 1 ? 'credit' : 'credits'}
               </span>
