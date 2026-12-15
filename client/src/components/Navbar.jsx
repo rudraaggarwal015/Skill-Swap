@@ -59,6 +59,10 @@ export default function Navbar() {
             </nav>
 
             <div className="nav-actions">
+              <span className="credit-pill" title="Available time credits (1 hr = 1 credit)">
+                {user.time_credits} {user.time_credits === 1 ? 'credit' : 'credits'}
+              </span>
+              <TrustBadge level={user.trust_level} score={user.trust_score} />
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -67,10 +71,6 @@ export default function Navbar() {
               >
                 {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
               </button>
-              <span className="credit-pill" title="Available time credits (1 hr = 1 credit)">
-                {user.time_credits} {user.time_credits === 1 ? 'credit' : 'credits'}
-              </span>
-              <TrustBadge level={user.trust_level} score={user.trust_score} />
               <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
                 Log out
               </button>
@@ -78,6 +78,14 @@ export default function Navbar() {
           </>
         ) : (
           <div className="nav-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={toggleTheme}
+              aria-label="Toggle dark mode"
+            >
+              {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+            </button>
             <Link to="/login" className="btn btn-secondary btn-sm">
               Log in
             </Link>
