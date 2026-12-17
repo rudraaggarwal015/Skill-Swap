@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import TrustBadge from '../components/TrustBadge';
@@ -17,6 +17,7 @@ export default function PublicProfile() {
   // Session request form state
   const [skillId, setSkillId] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
+  const [sessionType, setSessionType] = useState('one-to-one');
   const [mode, setMode] = useState('online');
   const [notes, setNotes] = useState('');
   const [requestMsg, setRequestMsg] = useState('');
@@ -105,13 +106,18 @@ export default function PublicProfile() {
   return (
     <div className="container stack">
       <div className="card">
-        <div className="row-between">
+        <div className="row-between" style={{ marginTop: 'auto', paddingTop: '0.5rem' }}>
           <div>
             <h1 style={{ margin: '0 0 0.25rem' }}>{user.name}</h1>
             <div className="muted">{user.college}</div>
           </div>
           <div className="row">
             <TrustBadge level={user.trust_level} score={user.trust_score} />
+            {!isSelf && (
+              <Link to={`/messages/${user.id}`} className="btn btn-secondary btn-sm">
+                Message / Video Call
+              </Link>
+            )}
             {!isSelf && (
               <button
                 type="button"
@@ -241,13 +247,20 @@ export default function PublicProfile() {
                   <label htmlFor="req-mode">Mode</label>
                   <select
                     id="req-mode"
-                    value={mode}
-                    onChange={(e) => setMode(e.target.value)}
-                    disabled={!canRequestAny}
+                    value={`${sessionType}:${mode}`}
+                    onChange={(e) => {
+                      const [type, m] = e.target.value.split(':');
+                      setSessionType(type);
+                      setMode(m);
+                    }}
                   >
-                    <option value="online">Online (Video Call)</option>
-                    <option value="in-person" disabled={!canBookInPerson}>
-                      In-Person Meetup {!canBookInPerson ? '(Requires Level 2)' : ''}
+                    <option value="one-to-one:online">One-to-One · Online</option>
+                    <option value="one-to-one:in-person" disabled={!canBookInPerson}>
+                      One-to-One · In-Person {!canBookInPerson ? '(Requires Level 2)' : ''}
+                    </option>
+                    <option value="group:online">Group · Online</option>
+                    <option value="group:in-person" disabled={!canBookInPerson}>
+                      Group · In-Person {!canBookInPerson ? '(Requires Level 2)' : ''}
                     </option>
                   </select>
                   {!canBookInPerson && (
@@ -297,7 +310,7 @@ export default function PublicProfile() {
                   borderRadius: 10,
                 }}
               >
-                <div className="row-between">
+                <div className="row-between" style={{ marginTop: 'auto', paddingTop: '0.5rem' }}>
                   <strong>{r.reviewer_name}</strong>
                   <span>{'★'.repeat(r.rating)}</span>
                 </div>

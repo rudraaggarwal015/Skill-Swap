@@ -51,6 +51,9 @@ export default function Navbar() {
               <NavLink to="/profile" className="nav-link">
                 Profile
               </NavLink>
+              <NavLink to="/messages" className="nav-link">
+                Messages
+              </NavLink>
               {Boolean(user.is_admin) && (
                 <NavLink to="/admin" className="nav-link">
                   Admin

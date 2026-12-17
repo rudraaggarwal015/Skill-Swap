@@ -28,6 +28,11 @@ export default function Matches() {
   const loadMatches = useCallback(async () => {
     setLoading(true);
     setError('');
+    if (mode) {
+      const [sessionType, modeVal] = mode.split(':');
+      if (sessionType) params.set('sessionType', sessionType);
+      if (modeVal) params.set('mode', modeVal);
+    }
     try {
       const params = new URLSearchParams();
       if (category) params.set('category', category);
@@ -94,11 +99,13 @@ export default function Matches() {
 
           <div className="grid grid-2" style={{ gap: '0.5rem' }}>
             <div className="form-group">
-              <label htmlFor="filter-mode">Mode</label>
+              <label htmlFor="filter-mode">Session Type &amp; Mode</label>
               <select id="filter-mode" value={mode} onChange={(e) => setMode(e.target.value)}>
                 <option value="">Any Mode</option>
-                <option value="online">Online</option>
-                <option value="in-person">In-Person (L2+)</option>
+                <option value="one-to-one:online">One-to-One · Online</option>
+                <option value="one-to-one:in-person">One-to-One · In-Person (L2+)</option>
+                <option value="group:online">Group · Online (Host L3+)</option>
+                <option value="group:in-person">Group · In-Person (Host L3+)</option>
               </select>
             </div>
 
@@ -133,7 +140,7 @@ export default function Matches() {
         <div className="grid grid-2">
           {matches.map((m) => (
             <div key={m.id} className="card stack">
-              <div className="row-between">
+              <div className="row" style={{ marginTop: 'auto', paddingTop: '0.5rem' }}>
                 <div>
                   <h3 style={{ margin: 0 }}>
                     <Link to={`/users/${m.id}`}>{m.name}</Link>
@@ -143,6 +150,9 @@ export default function Matches() {
                   </div>
                 </div>
                 <TrustBadge level={m.trust_level} score={m.trust_score} />
+                <Link to={`/messages/${m.id}`} className="btn btn-secondary btn-sm">
+                  Message
+                </Link>
               </div>
 
               <div className="row">

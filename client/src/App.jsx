@@ -14,6 +14,7 @@ import PublicProfile from './pages/PublicProfile';
 import Matches from './pages/Matches';
 import Requests from './pages/Requests';
 import Sessions from './pages/Sessions';
+import Messages from './pages/messages';
 import Admin from './pages/Admin';
 
 export default function App() {
@@ -73,6 +74,22 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <Sessions />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/messages"
+              element={
+                <ProtectedRoute>
+                  <Messages />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/messages/:userId"
+              element={
+                <ProtectedRoute>
+                  <Messages />
                 </ProtectedRoute>
               }
             />
