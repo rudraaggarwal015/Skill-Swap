@@ -2,6 +2,7 @@ const express = require('express');
 const db = require('../db/database');
 const { authenticate } = require('../middleware/auth');
 const { requireSessionRequestPermission } = require('../middleware/trust');
+const { TRUST_LEVELS } = require('../config/trust');
 const TrustService = require('../services/TrustService');
 
 const router = express.Router();
