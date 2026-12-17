@@ -8,10 +8,10 @@ const router = express.Router();
 /**
  * GET /api/matches
  * Suggest students whose teach list overlaps my learn list (and vice versa).
- * Query params: category, mode ('online' | 'in-person'), minTrustLevel, q
+ * Query params: category, mode ('online' | 'in-person'), sessionType, minTrustLevel, q
  */
 router.get('/', authenticate, (req, res) => {
-  const { category, mode, minTrustLevel, q } = req.query;
+  const { category, mode, sessionType, minTrustLevel, q } = req.query;
   const myId = req.user.id;
 
   const mySkills = db
@@ -75,6 +75,10 @@ router.get('/', authenticate, (req, res) => {
 
     // If filtering for in-person meetups, both or the candidate should support in-person (Level 2+)
     if (mode === 'in-person' && !TRUST_LEVELS[candidate.trust_level]?.permissions.canRequestInPerson) {
+      continue;
+    }
+
+    if (sessionType === 'group' && !TRUST_LEVELS[candidate.trust_level]?.permissions.canHostWorkshops) {
       continue;
     }
 

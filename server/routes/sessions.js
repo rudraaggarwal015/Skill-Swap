@@ -120,6 +120,56 @@ router.patch('/:id/respond', authenticate, (req, res) => {
   return res.json({ session: updated });
 });
 
+// GET /api/sessions/groups — list upcoming group sessions
+router.get('/groups', authenticate, (req, res) => {
+  const groups = db.prepare(`
+    SELECT sess.*, sk.name AS skill_name, sk.category AS skill_category,
+           u.name AS host_name, u.college AS host_college, u.trust_level AS host_trust_level,
+           (SELECT COUNT(*) FROM session_participants sp WHERE sp.session_id = sess.id) AS participant_count
+    FROM sessions sess
+    JOIN skills sk ON sk.id = sess.skill_id
+    JOIN users u ON u.id = sess.provider_id
+    WHERE sess.session_type = 'group' AND sess.status IN ('accepted', 'pending')
+    ORDER BY sess.scheduled_at ASC
+  `).all();
+  res.json({ groups });
+});
+
+// POST /api/sessions/groups — host a group workshop (Level 3+ only)
+router.post('/groups', authenticate, (req, res) => {
+  const levelConfig = TRUST_LEVELS[req.user.trust_level] || TRUST_LEVELS[0];
+  if (!levelConfig.permissions.canHostWorkshops) {
+    return res.status(403).json({ error: 'Reach Level 3 to host group workshops.' });
+  }
+  const { skill_id, scheduled_at, duration_hours = 1, mode = 'online', max_participants = 10, notes = '' } = req.body;
+  const info = db.prepare(`
+    INSERT INTO sessions (requester_id, provider_id, skill_id, scheduled_at, duration_hours, mode, session_type, max_participants, status, notes)
+    VALUES (?, ?, ?, ?, ?, ?, 'group', ?, 'accepted', ?)
+  `).run(req.user.id, req.user.id, Number(skill_id), scheduled_at, Number(duration_hours), mode, Number(max_participants), notes.trim());
+  res.status(201).json({ session: db.prepare('SELECT * FROM sessions WHERE id = ?').get(info.lastInsertRowid) });
+});
+
+// POST /api/sessions/groups/:id/join — join a group workshop (costs 1 credit)
+router.post('/groups/:id/join', authenticate, (req, res) => {
+  const sess = db.prepare("SELECT * FROM sessions WHERE id = ? AND session_type = 'group'").get(req.params.id);
+  if (!sess) return res.status(404).json({ error: 'Group session not found.' });
+  if (sess.mode === 'in-person' && req.user.trust_level < 2) {
+    return res.status(403).json({ error: 'Reach Level 2 to join in-person meetups.' });
+  }
+  if (req.user.trust_level < 1) {
+    return res.status(403).json({ error: 'Reach Level 1 to join sessions.' });
+  }
+  if (req.user.time_credits < (sess.duration_hours || 1)) {
+    return res.status(400).json({ error: 'Insufficient time credits.' });
+  }
+  const count = db.prepare('SELECT COUNT(*) AS cnt FROM session_participants WHERE session_id = ?').get(sess.id).cnt;
+  if (count >= sess.max_participants) {
+    return res.status(400).json({ error: 'This group session is full.' });
+  }
+  db.prepare('INSERT OR IGNORE INTO session_participants (session_id, user_id) VALUES (?, ?)').run(sess.id, req.user.id);
+  res.status(201).json({ message: 'Joined group session!' });
+});
+
 /**
  * PATCH /api/sessions/:id/complete
  * Either participant marks an accepted session as completed.

@@ -11,6 +11,14 @@ function requireSessionRequestPermission(req, res, next) {
   const user = req.user;
   const levelConfig = TRUST_LEVELS[user.trust_level] || TRUST_LEVELS[0];
   const mode = req.body.mode || 'online';
+  const sessionType = req.body.session_type || 'one-to-one';
+  if (sessionType === 'group' && req.body.is_hosting && !levelConfig.permissions.canHostWorkshops) {
+    return res.status(403).json({
+      error: 'Reach Level 3 (Trusted Peer) to host group workshops.',
+      requiredLevel: 3,
+      currentLevel: user.trust_level,
+    });
+  }
 
   if (user.trust_level < 1 || !levelConfig.permissions.canRequestOnline) {
     return res.status(403).json({
