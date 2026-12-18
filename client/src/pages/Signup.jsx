@@ -8,6 +8,7 @@ export default function Signup() {
 
   const [form, setForm] = useState({
     name: '',
+    username: '',
     college: '',
     email: '',
     password: '',
@@ -65,6 +66,17 @@ export default function Signup() {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="signup-username">Unique Username (optional)</label>
+            <input
+              id="signup-username"
+              type="text"
+              placeholder="e.g. jordan_lee"
+              value={form.username}
+              onChange={(e) => setForm({ ...form, username: e.target.value })}
             />
           </div>
 

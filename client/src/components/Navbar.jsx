@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useNotifications } from '../context/NotificationContext';
 import TrustBadge from './TrustBadge';
 
 export default function Navbar() {
+  const { permission, requestPermission } = useNotifications();
     const [theme, setTheme] = useState(
     () => localStorage.getItem('skillswap_theme') || 'light'
   );
@@ -54,6 +56,9 @@ export default function Navbar() {
               <NavLink to="/messages" className="nav-link">
                 Messages
               </NavLink>
+              <NavLink to="/friends" className="nav-link">
+                Friends
+              </NavLink>
               {Boolean(user.is_admin) && (
                 <NavLink to="/admin" className="nav-link">
                   Admin
@@ -66,6 +71,16 @@ export default function Navbar() {
                 {user.time_credits} {user.time_credits === 1 ? 'credit' : 'credits'}
               </span>
               <TrustBadge level={user.trust_level} score={user.trust_score} />
+              {permission !== 'unsupported' && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={requestPermission}
+                  title="Enable desktop notifications for requests, matches, and messages"
+                >
+                  {permission === 'granted' ? '🔔 Alerts On' : '🔔 Enable Alerts'}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
