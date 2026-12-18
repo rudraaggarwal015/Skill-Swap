@@ -28,7 +28,7 @@ function getUserSkills(userId) {
  * POST /api/auth/signup
  */
 router.post('/signup', (req, res) => {
-  const { name, email, password, college } = req.body;
+  const { name, username, email, password, college } = req.body;
 
   if (!name || !name.trim()) {
     return res.status(400).json({ error: 'Name is required.' });
@@ -51,15 +51,31 @@ router.post('/signup', (req, res) => {
     return res.status(409).json({ error: 'An account with this email already exists.' });
   }
 
+  let cleanUsername = (username || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^@/, '')
+    .replace(/[^a-z0-9_]/g, '');
+
+  if (cleanUsername) {
+    const taken = db.prepare('SELECT id FROM users WHERE username = ?').get(cleanUsername);
+    if (taken) {
+      return res.status(409).json({ error: 'That username is already taken.' });
+    }
+  } else {
+    const base = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'student';
+    cleanUsername = `${base}${Math.floor(100 + Math.random() * 900)}`;
+  }
+
   const passwordHash = bcrypt.hashSync(password, 10);
 
   const insertTx = db.transaction(() => {
     const info = db
       .prepare(
-        `INSERT INTO users (name, email, password_hash, college, time_credits, trust_score, trust_level)
-         VALUES (?, ?, ?, ?, 2, 0, 0)`
+        `INSERT INTO users (name, username, email, password_hash, college, time_credits, trust_score, trust_level)
+         VALUES (?, ?, ?, ?, ?, 2, 0, 0)`
       )
-      .run(name.trim(), normalizedEmail, passwordHash, college.trim());
+      .run(name.trim(), cleanUsername, normalizedEmail, passwordHash, college.trim());
 
     const userId = info.lastInsertRowid;
 

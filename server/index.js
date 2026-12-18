@@ -11,6 +11,7 @@ const sessionsRoutes = require('./routes/sessions');
 const reportsRoutes = require('./routes/reports');
 const adminRoutes = require('./routes/admin');
 const messagesRoutes = require('./routes/messages');
+const friendsRoutes = require('./routes/friends');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -36,6 +37,7 @@ app.use('/api/sessions', sessionsRoutes);
 app.use('/api/reports', reportsRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/messages', messagesRoutes);
+app.use('/api/friends', friendsRoutes);
 
 app.use((err, req, res, next) => {
   console.error('Unhandled error:', err);

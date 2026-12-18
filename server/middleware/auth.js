@@ -3,7 +3,7 @@ const db = require('../db/database');
 const { JWT_SECRET } = require('../config/auth');
 
 const USER_PUBLIC_FIELDS =
-  'id, name, email, college, bio, email_verified, is_admin, time_credits, trust_score, trust_level, created_at';
+  'id, name, username, email, college, bio, email_verified, is_admin, time_credits, trust_score, trust_level, created_at';
 
 /**
  * Middleware: require a valid JWT Bearer token.

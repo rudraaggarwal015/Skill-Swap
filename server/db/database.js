@@ -36,6 +36,7 @@ function initSchema() {
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
+      username TEXT UNIQUE,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
       college TEXT NOT NULL DEFAULT '',
@@ -134,6 +135,15 @@ function initSchema() {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS friendships (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      requester_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      addressee_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined')),
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(requester_id, addressee_id)
+    );
+
     CREATE TABLE IF NOT EXISTS trust_events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -151,6 +161,20 @@ function initSchema() {
   try {
     db.exec("ALTER TABLE sessions ADD COLUMN max_participants INTEGER NOT NULL DEFAULT 1;");
   } catch {}
+  try {
+    db.exec('ALTER TABLE users ADD COLUMN username TEXT;');
+  } catch {}
+  try {
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username);');
+  } catch {}
+
+  // Backfill unique usernames for any existing users without one
+  const missingUsernames = db.prepare("SELECT id, name FROM users WHERE username IS NULL OR username = ''").all();
+  const updateUsername = db.prepare('UPDATE users SET username = ? WHERE id = ?');
+  for (const u of missingUsernames) {
+    const base = (u.name || 'student').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) || 'student';
+    updateUsername.run(`${base}${u.id}`, u.id);
+  }
 }
 
 initSchema();
