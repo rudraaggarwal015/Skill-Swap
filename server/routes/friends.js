@@ -117,6 +117,14 @@ router.post('/request', authenticate, (req, res) => {
     me,
     targetId
   );
+  db.prepare(
+    'INSERT INTO notifications (user_id, type, title, body) VALUES (?, ?, ?, ?)'
+  ).run(
+    targetId,
+    'friend_request',
+    'New Friend Request',
+    `${req.user.name} (@${req.user.username}) sent you a friend request.`
+  );
   res.status(201).json({ message: 'Friend request sent!' });
 });
 
@@ -137,6 +145,16 @@ router.patch('/:id/respond', authenticate, (req, res) => {
 
   const newStatus = action === 'accept' ? 'accepted' : 'declined';
   db.prepare('UPDATE friendships SET status = ? WHERE id = ?').run(newStatus, row.id);
+  if (newStatus === 'accepted') {
+    db.prepare(
+      'INSERT INTO notifications (user_id, type, title, body) VALUES (?, ?, ?, ?)'
+    ).run(
+      row.requester_id,
+      'friend_accepted',
+      'Friend Request Accepted',
+      `${req.user.name} (@${req.user.username}) accepted your friend request.`
+    );
+  }
   res.json({ status: newStatus });
 });
 

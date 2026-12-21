@@ -42,6 +42,14 @@ router.post('/:userId', authenticate, (req, res) => {
     'INSERT INTO messages (sender_id, receiver_id, content) VALUES (?, ?, ?)'
   ).run(req.user.id, Number(req.params.userId), content.trim());
   const msg = db.prepare('SELECT * FROM messages WHERE id = ?').get(info.lastInsertRowid);
+  db.prepare(
+    'INSERT INTO notifications (user_id, type, title, body) VALUES (?, ?, ?, ?)'
+  ).run(
+    Number(req.params.userId),
+    'message',
+    `New Message from ${req.user.name}`,
+    content.trim().slice(0, 80)
+  );
   res.status(201).json({ message: msg });
 });
 

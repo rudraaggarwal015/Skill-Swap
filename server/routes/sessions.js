@@ -92,6 +92,14 @@ router.post('/', authenticate, requireSessionRequestPermission, (req, res) => {
     .run(requesterId, Number(provider_id), Number(skill_id), scheduled_at, duration, mode, notes.trim());
 
   const created = db.prepare('SELECT * FROM sessions WHERE id = ?').get(info.lastInsertRowid);
+  db.prepare(
+    'INSERT INTO notifications (user_id, type, title, body) VALUES (?, ?, ?, ?)'
+  ).run(
+    Number(provider_id),
+    'session_request',
+    'New Session Request',
+    `${req.user.name} (@${req.user.username}) requested a ${skill.name} session.`
+  );
   return res.status(201).json({ session: created });
 });
 
@@ -116,6 +124,15 @@ router.patch('/:id/respond', authenticate, (req, res) => {
 
   const newStatus = action === 'accept' ? 'accepted' : 'declined';
   db.prepare('UPDATE sessions SET status = ? WHERE id = ?').run(newStatus, session.id);
+
+  db.prepare(
+    'INSERT INTO notifications (user_id, type, title, body) VALUES (?, ?, ?, ?)'
+  ).run(
+    session.requester_id,
+    'session_response',
+    `Session ${newStatus === 'accepted' ? 'Accepted' : 'Declined'}`,
+    `${req.user.name} ${newStatus} your session request.`
+  );
 
   const updated = db.prepare('SELECT * FROM sessions WHERE id = ?').get(session.id);
   return res.json({ session: updated });

@@ -138,4 +138,61 @@ router.get('/:id', authenticate, (req, res) => {
   return res.json({ user, skills, reviews, trust });
 });
 
+/**
+ * PATCH /api/users/me/username
+ */
+router.patch('/me/username', authenticate, (req, res) => {
+  const clean = (req.body.username || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^@/, '')
+    .replace(/[^a-z0-9_]/g, '');
+
+  if (!clean || clean.length < 3) {
+    return res.status(400).json({ error: 'Username must be at least 3 characters (letters, numbers, _).' });
+  }
+  const taken = db.prepare('SELECT id FROM users WHERE LOWER(username) = ? AND id != ?').get(clean, req.user.id);
+  if (taken) {
+    return res.status(409).json({ error: 'That username is already taken.' });
+  }
+  db.prepare('UPDATE users SET username = ? WHERE id = ?').run(clean, req.user.id);
+  const updatedUser = db.prepare(`SELECT ${USER_PUBLIC_FIELDS} FROM users WHERE id = ?`).get(req.user.id);
+  res.json({ user: updatedUser });
+});
+
+/**
+ * PATCH /api/users/me/privacy
+ */
+router.patch('/me/privacy', authenticate, (req, res) => {
+  const isPrivate = req.body.is_private ? 1 : 0;
+  const allowDms = req.body.allow_dms === false || req.body.allow_dms === 0 ? 0 : 1;
+  db.prepare('UPDATE users SET is_private = ?, allow_dms = ? WHERE id = ?').run(isPrivate, allowDms, req.user.id);
+  const updatedUser = db.prepare(`SELECT ${USER_PUBLIC_FIELDS} FROM users WHERE id = ?`).get(req.user.id);
+  res.json({ user: updatedUser });
+});
+
+/**
+ * POST /api/users/me/buy-credits
+ */
+router.post('/me/buy-credits', authenticate, (req, res) => {
+  const amount = Number(req.body.amount);
+  if (!Number.isFinite(amount) || amount < 1 || amount > 50) {
+    return res.status(400).json({ error: 'Choose between 1 and 50 credits.' });
+  }
+  db.prepare('UPDATE users SET time_credits = time_credits + ? WHERE id = ?').run(amount, req.user.id);
+  db.prepare(
+    'INSERT INTO credit_transactions (user_id, amount, reason) VALUES (?, ?, ?)'
+  ).run(req.user.id, amount, `Purchased ${amount} time credit(s)`);
+  const updatedUser = db.prepare(`SELECT ${USER_PUBLIC_FIELDS} FROM users WHERE id = ?`).get(req.user.id);
+  res.json({ user: updatedUser });
+});
+
+/**
+ * DELETE /api/users/me
+ */
+router.delete('/me', authenticate, (req, res) => {
+  db.prepare('DELETE FROM users WHERE id = ?').run(req.user.id);
+  res.json({ deleted: true });
+});
+
 module.exports = router;

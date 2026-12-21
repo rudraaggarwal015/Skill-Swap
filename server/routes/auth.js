@@ -57,14 +57,13 @@ router.post('/signup', (req, res) => {
     .replace(/^@/, '')
     .replace(/[^a-z0-9_]/g, '');
 
-  if (cleanUsername) {
-    const taken = db.prepare('SELECT id FROM users WHERE username = ?').get(cleanUsername);
-    if (taken) {
-      return res.status(409).json({ error: 'That username is already taken.' });
-    }
-  } else {
-    const base = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'student';
-    cleanUsername = `${base}${Math.floor(100 + Math.random() * 900)}`;
+  if (!cleanUsername || cleanUsername.length < 3) {
+    return res.status(400).json({ error: 'A unique username (at least 3 characters) is required.' });
+  }
+
+  const taken = db.prepare('SELECT id FROM users WHERE LOWER(username) = ?').get(cleanUsername);
+  if (taken) {
+    return res.status(409).json({ error: 'That username is already taken.' });
   }
 
   const passwordHash = bcrypt.hashSync(password, 10);
@@ -106,17 +105,18 @@ router.post('/signup', (req, res) => {
 
 /**
  * POST /api/auth/login
+ * Login with username and password.
  */
 router.post('/login', (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password are required.' });
+  const { username, password } = req.body;
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Username and password are required.' });
   }
 
-  const normalizedEmail = email.trim().toLowerCase();
-  const userRow = db.prepare('SELECT * FROM users WHERE email = ?').get(normalizedEmail);
+  const normalizedUsername = username.trim().replace(/^@/, '').toLowerCase();
+  const userRow = db.prepare('SELECT * FROM users WHERE LOWER(username) = ?').get(normalizedUsername);
   if (!userRow || !bcrypt.compareSync(password, userRow.password_hash)) {
-    return res.status(401).json({ error: 'Invalid email or password.' });
+    return res.status(401).json({ error: 'Invalid username or password.' });
   }
 
   const user = db.prepare(`SELECT ${USER_PUBLIC_FIELDS} FROM users WHERE id = ?`).get(userRow.id);
