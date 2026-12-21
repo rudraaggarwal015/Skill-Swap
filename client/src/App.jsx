@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { NotificationProvider } from './context/NotificationContext';
 import Navbar from './components/Navbar';
+import ChatbotWidget from './components/ChatbotWidget';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import Landing from './pages/Landing';
@@ -15,6 +16,7 @@ import PublicProfile from './pages/PublicProfile';
 import Matches from './pages/Matches';
 import Requests from './pages/Requests';
 import Sessions from './pages/Sessions';
+import Workshops from './pages/Workshops';
 import Messages from './pages/messages';
 import Friends from './pages/Friends';
 import Admin from './pages/Admin';
@@ -81,6 +83,14 @@ export default function App() {
               }
             />
             <Route
+              path="/workshops"
+              element={
+                <ProtectedRoute>
+                  <Workshops />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/messages"
               element={
                 <ProtectedRoute>
@@ -116,6 +126,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
+        <ChatbotWidget />
         </BrowserRouter>
         </NotificationProvider>
       </AuthProvider>

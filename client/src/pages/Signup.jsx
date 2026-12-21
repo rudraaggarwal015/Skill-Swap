@@ -70,13 +70,14 @@ export default function Signup() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="signup-username">Unique Username (optional)</label>
+            <label htmlFor="signup-username">Unique Username</label>
             <input
               id="signup-username"
               type="text"
               placeholder="e.g. jordan_lee"
               value={form.username}
               onChange={(e) => setForm({ ...form, username: e.target.value })}
+              required
             />
           </div>
 
